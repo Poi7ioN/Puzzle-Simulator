@@ -1,0 +1,137 @@
+# Simulation Page — Architecture, Roadmap & Branch Handoff Guide
+
+> **Project Root:** `F:\Simulation Page`  
+> **Python Environment (Windows):** `F:\Trading Agent\.venv\Scripts\python.exe` *(Python 3.10 + `numpy`, `scipy`, `Pillow`, `imageio_ffmpeg`, `playwright`, `edge_tts`)*  
+> **Reference Projects (Read-Only, Do Not Modify):** `F:\Positive Daily` (SQLite WAL state machine, Meta Graph API `v21.0`, Telegram audit, QA patterns) & `F:\Trading Agent` (deterministic render -> publish loop)  
+> **Branching Policy:** Every feature/engine is built on a dedicated branch (`feat/...`) off `main`. Whenever a branch is verified and locked, **this document is updated** with exact file paths, contracts, verified outputs, and next priorities.
+
+---
+
+## 1. Core Product Vision & Platform Strategy
+
+- **Page Concept:** 100% automated, deterministic **Physics, Logic & Spatial Simulation Studio**.
+- **Daily Target (Once 5+ Engines / ~12–15 Sub-Ideas Are Ready):** **5 Puzzle Question Images (`4:5`, `1080×1350`) + 5 Solution Proof Reels (`9:16`, `1080×1920` @ `60 FPS`) = 10 posts/day**.
+- **Platform-Neutral Assets:** Video `.mp4` files contain **zero Facebook-specific CTAs** (*"Link in comments"*), making every rendered Reel immediately reusable for **Facebook Reels**, **YouTube Shorts**, **Instagram Reels**, **10–15 min long-form YouTube compilations**, and organic **game-marketing funnels**.
+- **Strict Anti-Bait & Zero-Copyright Rules:**
+  - Zero copyrighted footage, stock photos, or external RSS scraping.
+  - Zero engagement-bait copy (*"ONLY GENIUSES"*, *"COMMENT YOUR ANSWER!"*, *"Tag a friend!"*).
+  - Zero outbound URLs inside feed post captions (Reel permalink goes into the **first comment** of the paired Question Image).
+
+---
+
+## 2. The 7-Step Daily Publication Flow
+
+1. **Generate & Verify (`--seed`):** Engine produces a unique topology, proves **1 unambiguous answer**, and passes the **Trap-Score (`Naive Solver`)** check.
+2. **Render Question Image (`1080×1350` `4:5`):** Exported directly from Frame 0 geometry with an automated high-contrast question banner and `A / B / C / D` badges (100% pixel-aligned with the Reel).
+3. **Render Solution Proof Reel (`1080×1920` `9:16`, `60 FPS`):** 13–17s 4-Act video with Hook-only Neural TTS (`0–2.5s`), animated pointer hand hint, event-locked procedural `.wav` foley/chimes, and crisp final verdict.
+4. **Publish Reel First (Scheduled / Live):** Meta Graph API `v21.0` publishes the Solution Reel and returns its live permalink/ID.
+5. **Publish Question Image + Immediate Comment Link:** Question Image posts right after, and the pipeline immediately posts the live Reel URL in the Image's comment (zero delayed-comment cron needed, zero caption URLs).
+6. **Automated QA Gate:** Non-blank variance, dimensions, bounding-box label overlap check, WCAG contrast, and exact solver-to-final-frame sync.
+7. **24h / 72h Metrics Sync:** Track reach, comments, shares, and Reel plays per engine/sub-idea in SQLite WAL.
+
+---
+
+## 3. Core Engineering Architecture
+
+### A. Never Design Levels Manually & Never Ask LLMs for Physics Geometry
+- **LLMs** may only polish natural, non-bait captions (optional; Python templates also work offline). LLMs **never** choose coordinates, angles, or answers.
+- Every engine uses one of two deterministic level-generation patterns:
+  1. **Generate -> Brute-Force Simulate -> Filter (`Trap Score`):** Simulate 50–100 candidate seeds headlessly in memory, reject ties/near-ties, and keep **only** seeds where exactly 1 option wins and the **Naive Solver** (what a rushing human guesses) gets fooled.
+  2. **Reverse Construction:** Construct the guaranteed winning path first, attach deceptive dead-ends/traps (blocked pipes, air-locks, locked doors), and verify uniqueness.
+
+### B. 3 Reusable Reel Pacing Archetypes (`13–17s` Natural Sweet Spot)
+Even when raw physics resolves in `1–2s`, every Reel earns 13–17 seconds without fake filler:
+
+1. **Archetype A — "Wrong Choice -> Rewind -> `0.35×` Slow-Mo Winner" (`~15–17s`):**
+   - `0.0–3.5s`: Question + Hook-only TTS + animated Hand Pointer teasing `A / B / C`.
+   - `3.5–8.0s`: Execute the **Naive Wrong Guess** first -> fails visibly (`Red X`) -> quick rewind *whoosh*.
+   - `8.0–14.5s`: Execute the **True Solution** with `0.35×` slow-motion at impact/snap.
+   - `14.5–16.5s`: Verdict badge + 4-word physical takeaway + seamless loop cut.
+   - *Engines:* Chains/Truss Cuts, Voxel Demolition Cuts, Firebreak/Pull-the-Pin, CoM Stacking, Gear/Mirror/Maze fixes.
+
+2. **Archetype B — "Simultaneous Race / Flow Trap -> Plot-Twist Overtake" (`~14–16s`):**
+   - `0.0–3.5s`: Question + Hook-only TTS + Hand Pointer setup.
+   - `3.5–8.0s`: Run simultaneously -> naive favorite leads early or hits hidden trap (blocked pipe / air pocket / loud wrong cork).
+   - `8.0–13.5s`: Plot-twist overtake / real winner fills in `0.35×` photo-finish.
+   - `13.5–15.5s`: Verdict badge + 4-word physical takeaway.
+   - *Engines:* Water Pipe Trees, Slide/Loop Races, Pendulums, Wave Interference Corks.
+
+3. **Archetype C — "Progressive Step / Chime Sweep" (`~13–16s`):**
+   - `0.0–3.5s`: Question + Hook-only TTS + Hand Pointer showing options/rules.
+   - `3.5–12.0s`: Progressive step-by-step trace/sweep with ascending musical chimes or speed-pitched audio (wrong candidate ghosts fade out as the true geometry locks in).
+   - `12.0–15.0s`: Final reveal + verdict badge.
+   - *Engines:* Rolling Curves (`Tusi Couple`), Shape-Count Sweeps, Toggle-Gate Marbles, Gear Parity Trace, Laser Multi-Bounce, Mastermind Vault.
+
+### C. Audio & Hook TTS Policy
+- **Hook-Only Neural TTS (`0.0s – ~2.5s`):** Uses `edge-tts` (cached locally) to speak *only* the short question hook while the Hand Pointer animates on Frame 0. Voice stops before the simulation begins so it **never** clashes with ASMR foley, and big on-screen text keeps muted scrollers 100% informed.
+- **Event-Locked Procedural Audio (`2.5s – end`):** `numpy` stereo `.wav` synthesis locked to exact simulation timestamps (`-14 LUFS`, `-1.0 dBTP` via `ffmpeg`):
+  - **Tactile Foley:** Snaps, wood creaks, pouring water + rising fill pitch, brick thuds, glass pings, fire crackles.
+  - **Per-Hit Melodies:** Strictly on rhythmic engines (Shape-Count chimes, Collision Clacks, Toggle-Gate hits, Rolling Curve speed-pitch).
+
+### D. Generator Diversity Guardrails (Once Scheduling Is Wired)
+- **Question Type Rotation:** `"Which one?"` / `"Will it?"` (`Yes/No`) / `"How many?"`
+- **Answer Balance:** Uniform randomization across `A / B / C / D`.
+- **60-Day Cooldown:** Topology fingerprint stored in SQLite (`posts`) so near-identical layouts never repeat within 60 days.
+- **Pacing Rule:** Never run the same engine twice in 1 day. Launch live `5/day` posting only after **5+ engines (~12–15 sub-ideas)** are verified.
+
+---
+
+## 4. Full 33-Sub-Engine Roadmap (Easy -> Complex)
+
+Status legend: `[ ]` Planned | `[~]` In Progress (Demo/Dev) | `[x]` Locked & Verified
+
+### Phase A: Pure Math, Grids & Vector Geometry (`#1–#10`)
+- [~] **1. Rolling Curves: Hypocycloid / Tusi Couple** *(Branch: `feat/demo-rolling-curves`)*
+- [ ] **2. Rolling Curves: Backward Wheel-Rim Paradox**
+- [ ] **3. Subdivided Shape-Count Chime Sweep**
+- [ ] **4. Missing Pattern Tile Matrix**
+- [ ] **5. Mastermind Code Vault**
+- [ ] **6. Unique-Solution Matchstick Morph**
+- [ ] **7. Laser & 45° Mirror Bounce Maze**
+- [ ] **8. Optics Upgrade: Beam Splitters, Rotating Mirrors (`2θ`) & RGB Prisms**
+- [ ] **9. Spur Gear Train & Odd-Loop Jam**
+- [ ] **10. Clockwork Upgrade: Crossed/Open Belts, One-Way Ratchets & Planetary Gears**
+
+### Phase B: Graph Pathfinding, Waves & Exact 1D/ODE Physics (`#11–#18`)
+- [ ] **11. Ladder & Room Grid Shortest Path (`BFS`)**
+- [ ] **12. Key & Locked-Door State Maze (`BFS`)**
+- [ ] **13. 1D Elastic Collision Counting (`Clacks`)**
+- [ ] **14. Random-Walk Markov Maze Exits (`B = (I - Q)⁻¹R`)**
+- [ ] **15. Wave Interference Ripple Tank (Silent Cork Node)**
+- [ ] **16. Simple vs. Peg-Shortened / Compound Pendulum Race (`solve_ivp`)**
+- [ ] **17. Forest Firebreak Cellular Automaton (`NumPy`)**
+- [ ] **18. Acid / Water / Lava Cellular Gate Routing (`NumPy`)**
+
+### Phase C: Connected Fluid Vessels & Hydrostatics (`#19–#22`)
+- [ ] **19. Glass & Pipe Height-Split Tree (with Blocked Pipes)**
+- [ ] **20. Sealed Air-Lock & Siphon Break Traps**
+- [ ] **21. Tipping Counterweight Cups & Narrow-vs-Wide Vessels**
+- [ ] **22. Archimedes Boat-Anchor & Two-Liquid U-Tube (`ρ₁h₁ = ρ₂h₂`)**
+
+### Phase D: Rigid-Body Dynamics & Races (`#23–#27`)
+- [ ] **23. Slide & Brachistochrone Ramp Race**
+- [ ] **24. Solid vs. Hollow Rolling Inertia & Step-Climber**
+- [ ] **25. Vertical Loop-the-Loop & Recoil-Cart Ramp**
+- [ ] **26. Toggle-Gate / Flip-Flop Marble Sorter**
+- [ ] **27. Compound Pulley & Counterweight Lifts**
+
+### Phase E: Structural Fracture, Statics, Voxel Demolition & Pin Traps (`#28–#33`)
+- [ ] **28. Chains vs. Rigid Struts Equilibrium**
+- [ ] **29. Truss Bridge Stress Heatmap & Moving Load (`Green -> Red -> SNAP`)**
+- [ ] **30. Center-of-Mass Harmonic Overhang & Counterweight Tipping**
+- [ ] **31. 2D *Teardown* Voxel Cut & Collapse (`scipy.ndimage.label()`)**
+- [ ] **32. Pull-the-Pin Chamber Puzzles (Lava / Water / Gold / Spikes)**
+- [ ] **33. Orbital Rendezvous / Hohmann Intercept (`scipy` DOP853)**
+
+---
+
+## 5. Git Branch Log & Current State
+
+| Branch | Status | Scope & Key Files |
+| :--- | :--- | :--- |
+| `main` | Initialized | Baseline project plan & `ARCHITECTURE_AND_HANDOFF.md` |
+| `feat/demo-rolling-curves` | In Progress | Shared Render/Audio/TTS Demo Kit (`core/`) + Sub-Engine #1 (`engines/rolling_curves.py`) single end-to-end demo (`4:5` PNG + `9:16` 60 FPS MP4) |
+
+### Day-1 Infrastructure Items Deferred Until Demo Look Is Approved
+- **Meta Graph API `v21.0` Check:** Verify `POST /{post-id}/comments` attachment/permalink rendering for linked Reels vs. native media.
+- **Automation Core Port (from `F:\Positive Daily`):** Port `db.py` (SQLite WAL), `meta_client.py`, `telegram_bot.py`, and `qa_helper.py` into `F:\Simulation Page`.

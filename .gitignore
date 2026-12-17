@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+state/
+cache/
+output/
+*.mp4
+*.wav
+*.mp3
+*.png
+!assets/**/*.png
