@@ -12,6 +12,7 @@ import db
 from publisher.ci_gate import build_reminder_status
 from publisher.env_loader import load_local_env, write_env_updates
 from publisher.meta_client import HttpResponse, MetaClient, validate_scheduled_time
+from publisher.pair_runner import load_queue, run_due_pairs, schedule_pair
 from publisher.telegram_client import TelegramClient
 from publisher.token_helper import exchange_for_permanent_page_token, run_permission_test_calls
 from shared.compliance import assert_compliant_caption, assert_compliant_comment
@@ -200,6 +201,83 @@ class TelegramAndReminderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             st = build_reminder_status("2026-12-19", queues_dir=Path(td))
             self.assertTrue(st["needs_reminder"])
+
+    def test_schedule_pair_and_run_due_pairs_fb_and_ig(self) -> None:
+        now = datetime(2026, 12, 18, 15, 0, tzinfo=timezone.utc)
+        reel_dt = now + timedelta(minutes=20)
+        img_dt = now + timedelta(minutes=21)
+        posted_comments: list[str] = []
+
+        def transport(method: str, url: str, headers: dict[str, str], body: bytes | None) -> HttpResponse:
+            if "/feed" in url or "/scheduled_posts" in url:
+                return HttpResponse(200, json.dumps({"data": []}).encode())
+            if "/video_reels" in url:
+                if body and b"upload_phase=start" in body:
+                    return HttpResponse(200, json.dumps({"video_id": "fb_vid_9", "upload_url": "https://rupload.facebook.com/video-upload/v21.0/fb_vid_9"}).encode())
+                return HttpResponse(200, json.dumps({"success": True, "post_id": "999_fb_vid_9"}).encode())
+            if "rupload.facebook.com" in url:
+                return HttpResponse(200, json.dumps({"success": True}).encode())
+            if "/999888/photos" in url and method == "POST":
+                return HttpResponse(200, json.dumps({"id": "fb_photo_9", "post_id": "999_fb_photo_9"}).encode())
+            if "api.imgbb.com" in url:
+                return HttpResponse(200, json.dumps({"data": {"url": "https://i.ibb.co/test/q.jpg"}}).encode())
+            if "/777666/media?" in url and method == "POST":
+                if body and b"REELS" in body:
+                    return HttpResponse(200, json.dumps({"id": "ig_reel_cid"}).encode())
+                return HttpResponse(200, json.dumps({"id": "ig_photo_cid"}).encode())
+            if "/ig_reel_cid?" in url or "/ig_photo_cid?" in url:
+                return HttpResponse(200, json.dumps({"status_code": "FINISHED"}).encode())
+            if "/777666/media_publish" in url:
+                if body and b"ig_reel_cid" in body:
+                    return HttpResponse(200, json.dumps({"id": "ig_reel_media_9"}).encode())
+                return HttpResponse(200, json.dumps({"id": "ig_photo_media_9"}).encode())
+            if "/ig_reel_media_9?" in url:
+                return HttpResponse(200, json.dumps({"permalink": "https://www.instagram.com/reel/IG9/"}).encode())
+            if "/fb_vid_9?" in url:
+                return HttpResponse(200, json.dumps({"permalink_url": "/reel/FB9/"}).encode())
+            if "/comments" in url and method == "POST":
+                posted_comments.append(url)
+                return HttpResponse(200, json.dumps({"id": f"cmt_{len(posted_comments)}"}).encode())
+            return HttpResponse(200, json.dumps({"success": True}).encode())
+
+        with tempfile.TemporaryDirectory() as td:
+            qdir = Path(td) / "queues"
+            png = Path(td) / "q.png"
+            mp4 = Path(td) / "r.mp4"
+            png.write_bytes(b"png")
+            mp4.write_bytes(b"mp4")
+
+            client = MetaClient("999888", "tok", "777666", imgbb_api_key="ibb", publish_enabled=True, transport=transport)
+            pair = schedule_pair(
+                pair_id="2026-12-18_demo_01",
+                engine_id="rolling_curves",
+                question_png=png,
+                reel_mp4=mp4,
+                reel_caption="Watch the Tusi couple proof.",
+                image_caption="Which path does the red dot trace?",
+                reel_publish_at=reel_dt,
+                image_publish_at=img_dt,
+                date_str="2026-12-18",
+                queues_dir=qdir,
+                client=client,
+                now_utc=now,
+            )
+            self.assertEqual(pair["fb"]["status"], "SCHEDULED")
+            self.assertEqual(pair["ig"]["status"], "CONTAINER_READY")
+
+            # Before publish time -> skipped
+            early = run_due_pairs(date_str="2026-12-18", now_utc=now + timedelta(minutes=5), queues_dir=qdir, client=client)
+            self.assertEqual(early["processed"], [])
+
+            # After publish time -> publishes IG Reel -> IG Photo -> IG Comment + FB Comment
+            due = run_due_pairs(date_str="2026-12-18", now_utc=img_dt + timedelta(minutes=1), queues_dir=qdir, client=client)
+            self.assertEqual(due["errors"], [])
+            self.assertEqual(due["processed"], ["2026-12-18_demo_01"])
+            saved = load_queue("2026-12-18", qdir)["pairs"][0]
+            self.assertEqual(saved["fb"]["status"], "COMMENTED")
+            self.assertEqual(saved["ig"]["status"], "COMMENTED")
+            self.assertEqual(saved["fb"]["reel_permalink"], "https://www.facebook.com/reel/FB9/")
+            self.assertEqual(saved["ig"]["reel_permalink"], "https://www.instagram.com/reel/IG9/")
 
 
 if __name__ == "__main__":
