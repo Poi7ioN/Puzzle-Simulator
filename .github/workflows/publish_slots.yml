@@ -1,0 +1,56 @@
+name: Publish Due Pairs (IG + FB Paired Comments)
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Optional YYYY-MM-DD queue date (defaults to today ET)"
+        required: false
+        default: ""
+      bypass_gate:
+        description: "Bypass timestamp gate and run due pairs immediately"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: puzzle-simulator-state
+  cancel-in-progress: false
+
+jobs:
+  publish_due_pairs:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+      PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED || 'false' }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+      IG_BUSINESS_ID: ${{ secrets.IG_BUSINESS_ID }}
+      IMGBB_API_KEY: ${{ secrets.IMGBB_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Publish Due IG Containers & Post FB/IG Reel-Link Comments
+        run: |
+          ARGS="--run-due"
+          if [ -n "${{ inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ inputs.date }}"
+          fi
+          if [ "${{ inputs.bypass_gate }}" = "true" ]; then
+            ARGS="$ARGS --bypass-gate"
+          fi
+          python -m publisher.pair_runner $ARGS
+      - name: Commit Updated Queue State
+        run: |
+          git config user.name "puzzle-simulator-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git pull --rebase --autostash
+          git add state/
+          git diff --cached --quiet || git commit -m "chore(state): paired publish & comment update"
+          git push

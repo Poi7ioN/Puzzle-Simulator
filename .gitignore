@@ -2,7 +2,8 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .env
-state/
+state/*.db*
+!state/queues/
 cache/
 output/
 *.mp4

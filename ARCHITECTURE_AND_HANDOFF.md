@@ -132,6 +132,7 @@ Status legend: `[ ]` Planned | `[~]` In Progress (Demo/Dev) | `[x]` Locked & Ver
 | `main` | Active Baseline | Brand (`PuzzleSimulatorLogo.png`, `PuzzleSimulatorCover.png`), `core/`, `engines/rolling_curves.py`, `publisher/`, `shared/`, `db.py` |
 | `feat/demo-rolling-curves` | Locked & Merged | Shared Render/Audio/TTS Demo Kit (`core/`) + Sub-Engine #1 (`engines/rolling_curves.py`) verified `4:5` PNG + `9:16` 60 FPS MP4 |
 | `feat/meta-publisher` | Locked & Merged | Stdlib-first Meta Graph API (`v21.0`) FB+IG client (w/ temp-FB-photo IG fallback), `token_helper.py` (verified live on Page `1466338963233223` & `@puzzlesimulator`), `shared/compliance.py`, `db.py`, `telegram_client.py`, `ci_gate.py`, 7/7 unit tests |
+| `feat/github-ci` | Locked & Merged | Private repo `Poi7ioN/Puzzle-Simulator`, quota-safe `.github/workflows/ci_tests.yml` (paths-ignore docs/state/Brand/output), `publish_slots.yml` (`workflow_dispatch` stdlib paired runner), `publisher/pair_runner.py`, 8/8 unit tests |
 
 ### Verified Meta Graph API & Platform Decisions
 - **`POST /v21.0/{post-id}/comments`:** Confirmed via Meta Graph API docs that `attachment_id` supports uploaded photos and `attachment_url` / `message` supports URLs (not direct `.mp4` video uploads). Solution delivery uses **live Reel permalink in Comment #1** of the paired Question Image.
