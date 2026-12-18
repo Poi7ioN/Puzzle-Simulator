@@ -13,18 +13,18 @@
         "reel_post_id": "122109359337575859",
         "reel_video_id": "4942122969339669",
         "photo_post_id": "122109359373575859",
-        "reel_permalink": "",
-        "comment_id": "",
-        "status": "SCHEDULED"
+        "reel_permalink": "https://www.facebook.com/reel/4942122969339669/",
+        "comment_id": "122109359373575859_1144964391743026",
+        "status": "COMMENTED"
       },
       "ig": {
         "reel_cid": "18128214688998465",
         "photo_cid": "18128214850998465",
-        "reel_media_id": "",
-        "photo_media_id": "",
-        "reel_permalink": "",
-        "comment_id": "",
-        "status": "CONTAINER_READY"
+        "reel_media_id": "18397754875231072",
+        "photo_media_id": "17996405016077100",
+        "reel_permalink": "https://www.instagram.com/reel/DhGCx38tKNr/",
+        "comment_id": "18121933586606645",
+        "status": "COMMENTED"
       }
     }
   ]
