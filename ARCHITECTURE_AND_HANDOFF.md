@@ -129,10 +129,12 @@ Status legend: `[ ]` Planned | `[~]` In Progress (Demo/Dev) | `[x]` Locked & Ver
 
 | Branch | Status | Scope & Key Files |
 | :--- | :--- | :--- |
-| `main` | Active Baseline | Project plan, `Brand/` assets (`PuzzleSimulatorLogo.png`, `PuzzleSimulatorCover.png`), `core/`, `engines/rolling_curves.py` |
+| `main` | Active Baseline | Brand (`PuzzleSimulatorLogo.png`, `PuzzleSimulatorCover.png`), `core/`, `engines/rolling_curves.py`, `publisher/`, `shared/`, `db.py` |
 | `feat/demo-rolling-curves` | Locked & Merged | Shared Render/Audio/TTS Demo Kit (`core/`) + Sub-Engine #1 (`engines/rolling_curves.py`) verified `4:5` PNG + `9:16` 60 FPS MP4 |
-| `feat/meta-publisher` | In Progress | Ported `stdlib`-first Meta Graph API (`v21.0`) FB+IG client, `token_helper.py`, `shared/compliance.py`, `db.py` WAL state, Telegram alerts & unit tests |
+| `feat/meta-publisher` | Locked & Merged | Stdlib-first Meta Graph API (`v21.0`) FB+IG client (w/ temp-FB-photo IG fallback), `token_helper.py` (verified live on Page `1466338963233223` & `@puzzlesimulator`), `shared/compliance.py`, `db.py`, `telegram_client.py`, `ci_gate.py`, 7/7 unit tests |
 
-### Day-1 Infrastructure Items Deferred Until Demo Look Is Approved
-- **Meta Graph API `v21.0` Check:** Verify `POST /{post-id}/comments` attachment/permalink rendering for linked Reels vs. native media.
-- **Automation Core Port (from `F:\Positive Daily`):** Port `db.py` (SQLite WAL), `meta_client.py`, `telegram_bot.py`, and `qa_helper.py` into `F:\Simulation Page`.
+### Verified Meta Graph API & Platform Decisions
+- **`POST /v21.0/{post-id}/comments`:** Confirmed via Meta Graph API docs that `attachment_id` supports uploaded photos and `attachment_url` / `message` supports URLs (not direct `.mp4` video uploads). Solution delivery uses **live Reel permalink in Comment #1** of the paired Question Image.
+- **Live Permission Verification (`token_helper.py`):** Verified `Puzzle Simulator` (`1466338963233223`) draft/comment/read/delete and `@puzzlesimulator` (`17841429953934963`) test-publish/comment/hide/delete (`ig_test_deleted: true`).
+- **IG Image Staging Resilience:** `MetaClient.create_ig_image_container()` uses ImgBB (`expiration=600`) primary and automatically falls back to an ephemeral unpublished Facebook Page Photo (`published=false`, deleted immediately once IG container reaches `FINISHED`) if ImgBB is unavailable.
+- **Next Steps:** Switch `Puzzle Simulator Publisher` Meta App from **Development -> Live** (and verify 1 post in Incognito), create the private GitHub repo (`Poi7ioN/Puzzle_Simulator`) with Secrets + CI workflows, and begin building the Wave 1 puzzle engines (`feat/engines-wave-1`).
