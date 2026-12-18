@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="clipLeft">
+      <polygon points="189.84,326.00 512.00,512.00 512.00,884.00 189.84,698.00" />
+    </clipPath>
+    <clipPath id="clipRight">
+      <polygon points="512.00,512.00 834.16,326.00 834.16,698.00 512.00,884.00" />
+    </clipPath>
+    <clipPath id="clipCube">
+      <polygon points="512.00,140.00 834.16,326.00 834.16,698.00 512.00,884.00 189.84,698.00 189.84,326.00" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#clipCube)">
+    <!-- 3 Cube Faces -->
+    <polygon points="512.00,140.00 834.16,326.00 512.00,512.00 189.84,326.00" fill="#E6EFFC" />
+    <polygon points="189.84,326.00 512.00,512.00 512.00,884.00 189.84,698.00" fill="#22B8F0" />
+    <polygon points="512.00,512.00 834.16,326.00 834.16,698.00 512.00,884.00" fill="#FBBF24" />
+
+    <!-- Center vertical spine -->
+    <line x1="512.00" y1="512.00" x2="512.00" y2="884.00"
+          stroke="#0D1522" stroke-width="15" stroke-linecap="round" />
+
+    <!-- Interlocking center seam tab (Right Gold -> Left Cyan) -->
+    <g clip-path="url(#clipLeft)">
+      <g transform="matrix(322.1615 186.0000 0 372.0000 189.8385 326.0000)">
+        <path d="
+      M 1.05 0.62
+      L 0.94 0.62
+      C 0.90 0.62, 0.88 0.56, 0.81 0.56
+      C 0.74 0.56, 0.69 0.62, 0.69 0.70
+      C 0.69 0.78, 0.74 0.84, 0.81 0.84
+      C 0.88 0.84, 0.90 0.78, 0.94 0.78
+      L 1.05 0.78
+      Z
+    " fill="#FBBF24" stroke="#0D1522" stroke-width="14"
+              stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </g>
+    </g>
+    <line x1="512.00" y1="749.64" x2="512.00" y2="795.16"
+          stroke="#FBBF24" stroke-width="18" stroke-linecap="butt" />
+
+    <!-- Top ridges split cleanly around P & S puzzle-knob openings (zero overlap/smudge) -->
+    <line x1="189.84" y1="326.00" x2="306.46" y2="393.33"
+          stroke="#0D1522" stroke-width="15" stroke-linecap="round" />
+    <line x1="350.27" y1="418.63" x2="512.00" y2="512.00"
+          stroke="#0D1522" stroke-width="15" stroke-linecap="round" />
+    <line x1="512.00" y1="512.00" x2="657.62" y2="427.93"
+          stroke="#0D1522" stroke-width="15" stroke-linecap="round" />
+    <line x1="701.43" y1="402.63" x2="834.16" y2="326.00"
+          stroke="#0D1522" stroke-width="15" stroke-linecap="round" />
+
+    <!-- Left Face: Gold P clipped cleanly inside Left Face + open-base round Gold top knob -->
+    <g clip-path="url(#clipLeft)">
+      <g transform="matrix(322.1615 186.0000 0 372.0000 189.8385 326.0000)">
+        <path d="
+      M 0.17 0.85
+      L 0.17 0.00
+      L 0.56 0.00
+      C 0.75 0.02, 0.84 0.12, 0.84 0.27
+      C 0.84 0.43, 0.73 0.53, 0.52 0.53
+      L 0.37 0.53
+      L 0.37 0.85
+      Z
+    " fill="#FBBF24" stroke="#0D1522" stroke-width="14"
+              stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+        <path d="
+      M 0.37 0.16
+      L 0.37 0.38
+      L 0.52 0.38
+      C 0.60 0.38, 0.64 0.33, 0.64 0.27
+      C 0.64 0.20, 0.60 0.16, 0.52 0.16
+      Z
+    " fill="#22B8F0" stroke="#0D1522" stroke-width="14"
+              stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </g>
+    </g>
+    <path d="M 306.46 393.33 C 311.46 384.67, 323.61 388.22, 325.61 384.76 C 314.50 354.10, 334.53 319.41, 369.87 334.10 C 400.26 357.36, 380.23 392.05, 348.13 397.76 C 346.13 401.22, 355.27 409.97, 350.27 418.63 L 346.27 430.63 L 310.46 405.33 Z"
+          fill="#FBBF24" stroke="none" />
+    <path d="M 306.46 393.33 C 311.46 384.67, 323.61 388.22, 325.61 384.76 C 314.50 354.10, 334.53 319.41, 369.87 334.10 C 400.26 357.36, 380.23 392.05, 348.13 397.76 C 346.13 401.22, 355.27 409.97, 350.27 418.63" fill="none" stroke="#0D1522" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+
+    <!-- Right Face: Cyan S clipped inside Right Face + open-base round Cyan top knob -->
+    <g clip-path="url(#clipRight)">
+      <g transform="matrix(322.1615 -186.0000 0 372.0000 512.0000 512.0000)">
+        <path d="
+      M 0.80 0.24
+      C 0.78 0.11, 0.67 0.00, 0.50 0.00
+      C 0.31 0.00, 0.17 0.12, 0.17 0.28
+      C 0.17 0.42, 0.29 0.49, 0.48 0.52
+      C 0.60 0.54, 0.65 0.58, 0.65 0.64
+      C 0.65 0.70, 0.59 0.74, 0.49 0.74
+      C 0.38 0.74, 0.32 0.69, 0.30 0.60
+      L 0.15 0.64
+      C 0.17 0.79, 0.31 0.87, 0.50 0.87
+      C 0.71 0.87, 0.84 0.77, 0.84 0.61
+      C 0.84 0.47, 0.73 0.40, 0.53 0.37
+      C 0.41 0.35, 0.36 0.31, 0.36 0.26
+      C 0.36 0.20, 0.42 0.16, 0.50 0.16
+      C 0.58 0.16, 0.63 0.20, 0.65 0.27
+      Z
+    " fill="#22B8F0" stroke="#0D1522" stroke-width="14"
+              stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+      </g>
+    </g>
+    <path d="M 657.62 427.93 C 652.62 419.27, 661.77 410.52, 659.77 407.06 C 627.66 401.35, 607.63 366.66, 638.02 343.40 C 673.36 328.71, 693.39 363.40, 682.28 394.06 C 684.28 397.52, 696.43 393.97, 701.43 402.63 L 697.43 414.63 L 661.62 439.93 Z"
+          fill="#22B8F0" stroke="none" />
+    <path d="M 657.62 427.93 C 652.62 419.27, 661.77 410.52, 659.77 407.06 C 627.66 401.35, 607.63 366.66, 638.02 343.40 C 673.36 328.71, 693.39 363.40, 682.28 394.06 C 684.28 397.52, 696.43 393.97, 701.43 402.63" fill="none" stroke="#0D1522" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+
+  <!-- Crisp Outer Hexagon Border -->
+  <polygon points="512.00,140.00 834.16,326.00 834.16,698.00 512.00,884.00 189.84,698.00 189.84,326.00"
+           fill="none" stroke="#0D1522" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" />
+</svg>
