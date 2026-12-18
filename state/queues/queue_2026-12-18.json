@@ -1,0 +1,31 @@
+{
+  "date_et": "2026-12-18",
+  "pairs": [
+    {
+      "pair_id": "2026-12-18_demo_01_rolling_curves",
+      "engine_id": "rolling_curves",
+      "question_png": "output\\demo_01_rolling_curves_question.png",
+      "reel_mp4": "output\\demo_01_rolling_curves_reel.mp4",
+      "reel_publish_at_et": "2026-12-18T10:22:08.077421-05:00",
+      "image_publish_at_et": "2026-12-18T10:23:08.077421-05:00",
+      "comment_prefix": "Watch the full physics simulation reveal here ->",
+      "fb": {
+        "reel_post_id": "122109359337575859",
+        "reel_video_id": "4942122969339669",
+        "photo_post_id": "122109359373575859",
+        "reel_permalink": "",
+        "comment_id": "",
+        "status": "SCHEDULED"
+      },
+      "ig": {
+        "reel_cid": "18128214688998465",
+        "photo_cid": "18128214850998465",
+        "reel_media_id": "",
+        "photo_media_id": "",
+        "reel_permalink": "",
+        "comment_id": "",
+        "status": "CONTAINER_READY"
+      }
+    }
+  ]
+}
