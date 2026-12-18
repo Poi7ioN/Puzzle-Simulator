@@ -138,4 +138,18 @@ Status legend: `[ ]` Planned | `[~]` In Progress (Demo/Dev) | `[x]` Locked & Ver
 - **`POST /v21.0/{post-id}/comments`:** Confirmed via Meta Graph API docs that `attachment_id` supports uploaded photos and `attachment_url` / `message` supports URLs (not direct `.mp4` video uploads). Solution delivery uses **live Reel permalink in Comment #1** of the paired Question Image.
 - **Live Permission Verification (`token_helper.py`):** Verified `Puzzle Simulator` (`1466338963233223`) draft/comment/read/delete and `@puzzlesimulator` (`17841429953934963`) test-publish/comment/hide/delete (`ig_test_deleted: true`).
 - **IG Image Staging Resilience:** `MetaClient.create_ig_image_container()` uses ImgBB (`expiration=600`) primary and automatically falls back to an ephemeral unpublished Facebook Page Photo (`published=false`, deleted immediately once IG container reaches `FINISHED`) if ImgBB is unavailable.
-- **Next Steps:** Switch `Puzzle Simulator Publisher` Meta App from **Development -> Live** (and verify 1 post in Incognito), create the private GitHub repo (`Poi7ioN/Puzzle_Simulator`) with Secrets + CI workflows, and begin building the Wave 1 puzzle engines (`feat/engines-wave-1`).
+- **Live End-to-End Pair Test Passed (`2026-12-18`):** `publisher/pair_runner.py` scheduled Demo #1 (`output/demo_01_rolling_curves_*`) on Facebook (`reel/4942122969339669` + `photo` `122109359373575859` + Comment #1 `122109359373575859_1144964391743026`) and staged/published on Instagram (`reel/DhGCx38tKNr` + `p/DhGC0ziDsQW` + Comment #1 `18121933586606645`), tracked in `state/queues/queue_2026-12-18.json`.
+
+---
+
+## 6. Brand, Repo & Accounts Reference (Ready for Next Session)
+
+- **GitHub Repo (Private):** `https://github.com/Poi7ioN/Puzzle-Simulator` (`origin/main`, Secrets configured, `vars.PUBLISH_ENABLED=false` while building Wave-1 engines)
+- **Facebook Page:** `Puzzle Simulator` (`@PuzzleSimulator`, Page ID `1466338963233223`, own Business Portfolio)
+- **Instagram Business:** `@puzzlesimulator` (`17841429953934963`)
+- **Meta Developer App:** `Puzzle Simulator Publisher` (Live mode; Privacy `https://poi7ion.github.io/docs/puzzle-privacy.html`, Deletion `https://poi7ion.github.io/docs/puzzle-data-deletion.html`)
+- **Brand Assets (`F:\Simulation Page\Brand\`):** `PuzzleSimulatorLogo.png`, `PuzzleSimulatorCover.png`, `PuzzleSimulator_Logo.svg`, `build_logo.py`
+- **Next Branch (`feat/engines-wave-1`):**
+  1. Embed `Brand/PuzzleSimulatorLogo.png` subtly into `core/canvas.py` as the shared card/Reel watermark.
+  2. Build Wave-1 engines from Section 4 (starting with `#3 Shape-Count Chime Sweep`, `#7 Laser & 45° Mirror Maze`, `#9 Spur Gear Train`, `#19 Water Pipe Tree`) with procedural topology + Trap-Score filtering.
+  3. Once 5+ engines (~12–15 sub-ideas) are ready: wire daily orchestrator + `publish_slots.yml` schedule + `cron-job.org` 9 AM / 11 AM IST combined reminder, then set `PUBLISH_ENABLED=true`.
