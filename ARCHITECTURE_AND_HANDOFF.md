@@ -81,7 +81,7 @@ Even when raw physics resolves in `1–2s`, every Reel earns 13–17 seconds wit
 Status legend: `[ ]` Planned | `[~]` In Progress (Demo/Dev) | `[x]` Locked & Verified
 
 ### Phase A: Pure Math, Grids & Vector Geometry (`#1–#10`)
-- [~] **1. Rolling Curves: Hypocycloid / Tusi Couple** *(Branch: `feat/demo-rolling-curves`)*
+- [x] **1. Rolling Curves: Hypocycloid / Tusi Couple** *(Locked in `feat/demo-rolling-curves`: `engines/rolling_curves.py`, `core/canvas.py`, `core/tts.py`, `core/audio.py`, `core/reel_builder.py`)*
 - [ ] **2. Rolling Curves: Backward Wheel-Rim Paradox**
 - [ ] **3. Subdivided Shape-Count Chime Sweep**
 - [ ] **4. Missing Pattern Tile Matrix**
@@ -129,8 +129,9 @@ Status legend: `[ ]` Planned | `[~]` In Progress (Demo/Dev) | `[x]` Locked & Ver
 
 | Branch | Status | Scope & Key Files |
 | :--- | :--- | :--- |
-| `main` | Initialized | Baseline project plan & `ARCHITECTURE_AND_HANDOFF.md` |
-| `feat/demo-rolling-curves` | In Progress | Shared Render/Audio/TTS Demo Kit (`core/`) + Sub-Engine #1 (`engines/rolling_curves.py`) single end-to-end demo (`4:5` PNG + `9:16` 60 FPS MP4) |
+| `main` | Active Baseline | Project plan, `Brand/` assets (`PuzzleSimulatorLogo.png`, `PuzzleSimulatorCover.png`), `core/`, `engines/rolling_curves.py` |
+| `feat/demo-rolling-curves` | Locked & Merged | Shared Render/Audio/TTS Demo Kit (`core/`) + Sub-Engine #1 (`engines/rolling_curves.py`) verified `4:5` PNG + `9:16` 60 FPS MP4 |
+| `feat/meta-publisher` | In Progress | Ported `stdlib`-first Meta Graph API (`v21.0`) FB+IG client, `token_helper.py`, `shared/compliance.py`, `db.py` WAL state, Telegram alerts & unit tests |
 
 ### Day-1 Infrastructure Items Deferred Until Demo Look Is Approved
 - **Meta Graph API `v21.0` Check:** Verify `POST /{post-id}/comments` attachment/permalink rendering for linked Reels vs. native media.

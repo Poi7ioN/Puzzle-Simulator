@@ -10,3 +10,5 @@ output/
 *.mp3
 *.png
 !assets/**/*.png
+!Brand/**/*.png
+!Brand/*.png
