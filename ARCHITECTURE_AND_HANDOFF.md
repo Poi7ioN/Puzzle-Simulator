@@ -150,7 +150,7 @@ Status legend: `[ ]` Planned | `[~]` In Progress (Demo/Dev) | `[x]` Locked & Ver
 - **Instagram Business:** `@puzzlesimulator` (`17841429953934963`)
 - **Meta Developer App:** `Puzzle Simulator Publisher` (Live mode; Privacy `https://poi7ion.github.io/docs/puzzle-privacy.html`, Deletion `https://poi7ion.github.io/docs/puzzle-data-deletion.html`)
 - **Brand Assets (`F:\Simulation Page\Brand\`):** `PuzzleSimulatorLogo.png`, `PuzzleSimulatorCover.png`, `PuzzleSimulator_Logo.svg`, `build_logo.py`
+- **Local Studio:** `Launch_Studio.bat` (`http://127.0.0.1:8767`) — Daily Queue tab + 33-Engine Arsenal tab + `output/daily/<YYYY-MM-DD>/<01..33>/` child folders
 - **Next Branch (`feat/engines-wave-1`):**
-  1. Embed `Brand/PuzzleSimulatorLogo.png` subtly into `core/canvas.py` as the shared card/Reel watermark.
-  2. Build Wave-1 engines from Section 4 (starting with `#3 Shape-Count Chime Sweep`, `#7 Laser & 45° Mirror Maze`, `#9 Spur Gear Train`, `#19 Water Pipe Tree`) with procedural topology + Trap-Score filtering.
-  3. Once 5+ engines (~12–15 sub-ideas) are ready: wire daily orchestrator + `publish_slots.yml` schedule + `cron-job.org` 9 AM / 11 AM IST combined reminder, then set `PUBLISH_ENABLED=true`.
+  1. Build Wave-1 engines from Section 4 (`#03 Shape-Count Chime Sweep`, `#07 Laser & 45° Mirror Maze`, `#09 Spur Gear Train`, `#19 Water Pipe Tree`) and mark each `implemented=True` in `engines/registry.py`.
+  2. Once 5+ engines (~12–15 sub-ideas) are ready: wire `publish_slots.yml` schedule + `cron-job.org` 9 AM / 11 AM IST combined reminder, optionally mount Studio `:8767` inside a unified launcher shell, and set `PUBLISH_ENABLED=true`.
