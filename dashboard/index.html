@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puzzle Simulator — Local Studio</title>
+  <style>
+    :root {
+      --bg: #080f1e;
+      --panel: #0f1a30;
+      --card: #13213c;
+      --border: #273e6b;
+      --text: #eef4ff;
+      --muted: #93a8cc;
+      --cyan: #38bdf8;
+      --gold: #facc15;
+      --green: #22c55e;
+      --red: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .brand h1 { font-size: 18px; margin: 0; letter-spacing: 0.4px; }
+    .brand small { color: var(--cyan); display: block; font-size: 12px; }
+    .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    input, select, button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 13px;
+    }
+    button { cursor: pointer; font-weight: 600; transition: 0.15s; }
+    button:hover { border-color: var(--cyan); }
+    button.primary { background: #0284c7; border-color: var(--cyan); color: #fff; }
+    button.warn { background: #14532d; border-color: var(--green); color: #dcfce7; }
+    button.danger { background: #4c1121; border-color: var(--red); color: #ffe4e6; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 22px; background: #0b1427; border-bottom: 1px solid var(--border);
+      font-size: 13px; flex-wrap: wrap;
+    }
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--card); color: var(--muted); cursor: pointer; font-size: 12px;
+    }
+    .pill.active { border-color: var(--cyan); color: var(--cyan); background: #112647; }
+    .tabs { display: flex; gap: 8px; padding: 14px 22px 0; }
+    .tab-btn { padding: 9px 16px; border-radius: 8px 8px 0 0; border-bottom: none; background: #0b1427; color: var(--muted); }
+    .tab-btn.active { background: var(--panel); color: var(--cyan); border-color: var(--cyan); }
+    main { padding: 16px 22px 48px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(540px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--border); }
+    .badge.ok { color: var(--green); border-color: var(--green); }
+    .badge.gold { color: var(--gold); border-color: var(--gold); }
+    .badge.cyan { color: var(--cyan); border-color: var(--cyan); }
+    .badge.muted { color: var(--muted); }
+    .media-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+    .media-box { background: #070d1a; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .media-box img, .media-box video { width: 100%; max-height: 360px; object-fit: contain; border-radius: 6px; background: #000; }
+    .captions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; color: var(--muted); }
+    .captions pre {
+      margin: 4px 0 0; white-space: pre-wrap; background: #081020; border: 1px solid var(--border);
+      padding: 8px; border-radius: 8px; font-family: inherit; color: var(--text); max-height: 110px; overflow-y: auto;
+    }
+    .arsenal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+    .eng-row {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .eng-row.ready { border-color: #1f6f52; }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: none;
+      align-items: center; justify-content: center; z-index: 99; padding: 24px;
+    }
+    .modal.open { display: flex; }
+    .modal img { max-width: 92vw; max-height: 90vh; border-radius: 12px; border: 2px solid var(--cyan); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="/brand/PuzzleSimulatorLogo.png" alt="PS" onerror="this.style.display='none'" />
+      <div>
+        <h1>Puzzle Simulator Studio</h1>
+        <small id="subInfo">@PuzzleSimulator • 33-Engine Daily Hierarchy</small>
+      </div>
+    </div>
+    <div class="controls">
+      <label>Date <input type="date" id="datePicker" /></label>
+      <label>Days <select id="daysSel"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      <button class="primary" id="btnBuild" onclick="buildDay()">⚡ Build Selected Day</button>
+      <button class="warn" id="btnSchedule" onclick="scheduleDay()">🚀 Schedule Meta &amp; Sync GitHub</button>
+      <button class="danger" onclick="stopServer()">Stop</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <div class="pills" id="queuedDatesBar"><span>Queued Dates:</span></div>
+    <div id="statusMsg">Loading...</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabDailyBtn" onclick="setTab('daily')">Daily Queue (<span id="pairCount">0</span>)</button>
+    <button class="tab-btn" id="tabArsenalBtn" onclick="setTab('arsenal')">33-Engine Arsenal (<span id="engCounts">0/33</span>)</button>
+  </div>
+
+  <main>
+    <section id="tabDaily">
+      <div class="grid" id="pairsGrid"></div>
+    </section>
+    <section id="tabArsenal" style="display:none;">
+      <p style="color:var(--muted);margin-top:0;">Every daily date creates all 33 child folders inside <code id="dailyPathText">output/daily/</code>. Active engines can be tested directly on any seed below.</p>
+      <div class="arsenal-grid" id="arsenalGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal" id="imgModal" onclick="this.classList.remove('open')">
+    <img id="modalImg" src="" alt="Preview" />
+  </div>
+
+  <script>
+    let STATE = null;
+    let ACTIVE_TAB = "daily";
+
+    function setTab(name) {
+      ACTIVE_TAB = name;
+      document.getElementById("tabDaily").style.display = name === "daily" ? "" : "none";
+      document.getElementById("tabArsenal").style.display = name === "arsenal" ? "" : "none";
+      document.getElementById("tabDailyBtn").classList.toggle("active", name === "daily");
+      document.getElementById("tabArsenalBtn").classList.toggle("active", name === "arsenal");
+    }
+
+    async function api(url, opts) {
+      const res = await fetch(url, opts);
+      return await res.json();
+    }
+
+    async function loadState(chosenDate) {
+      const dp = document.getElementById("datePicker");
+      const d = chosenDate || dp.value || "";
+      const q = d ? `?date=${encodeURIComponent(d)}` : "";
+      STATE = await api(`/api/state${q}`);
+      if (!dp.value) dp.value = STATE.chosen_date;
+      render();
+    }
+
+    function render() {
+      if (!STATE) return;
+      document.getElementById("subInfo").textContent =
+        `${STATE.page_handle} • ${STATE.implemented_count}/${STATE.total_catalog_count} Engines Active • PUBLISH_ENABLED=${STATE.publish_enabled}`;
+      document.getElementById("pairCount").textContent = STATE.pairs.length;
+      document.getElementById("engCounts").textContent = `${STATE.implemented_count}/${STATE.total_catalog_count}`;
+      document.getElementById("dailyPathText").textContent = STATE.daily_dir;
+
+      const status = document.getElementById("statusMsg");
+      if (STATE.job_running) {
+        status.innerHTML = `<span class="badge gold">⏳ ${STATE.job_label}...</span>`;
+      } else if (STATE.last_error) {
+        status.innerHTML = `<span class="badge" style="color:var(--red);border-color:var(--red);">❌ ${STATE.last_error}</span>`;
+      } else if (STATE.last_message) {
+        status.innerHTML = `<span class="badge ok">✅ ${STATE.last_message}</span>`;
+      } else {
+        status.innerHTML = `<span class="badge muted">${STATE.daily_dir_exists ? `📁 ${STATE.engine_folders_count} engine folders ready` : "Not built yet"}</span>`;
+      }
+
+      document.getElementById("btnBuild").disabled = STATE.job_running;
+      document.getElementById("btnSchedule").disabled = STATE.job_running || STATE.pairs.length === 0;
+
+      // Queued Dates Pills
+      const qbar = document.getElementById("queuedDatesBar");
+      const pills = STATE.queued_dates.map(d =>
+        `<span class="pill ${d === STATE.chosen_date ? "active" : ""}" onclick="selectDate('${d}')">${d}</span>`
+      ).join("");
+      qbar.innerHTML = `<span>Queued Dates:</span> ${pills || '<span class="muted">None yet</span>'}`;
+
+      // Pairs Grid
+      const grid = document.getElementById("pairsGrid");
+      const activeEngOpts = STATE.catalog.filter(e => e.implemented).map(e =>
+        `<option value="${e.engine_id}">#${String(e.num).padStart(2,"0")} ${e.title}</option>`
+      ).join("");
+
+      grid.innerHTML = STATE.pairs.length ? STATE.pairs.map(p => `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <strong>Pair #${p.slot_num || "?"} — ${p.engine_title || p.engine_id}</strong>
+              <div style="font-size:12px;color:var(--muted);">
+                ${p.reel_ist_label || ""} (${p.reel_et_label || ""}) • Seed ${p.seed} • Answer: <b style="color:var(--green)">${p.correct_key}</b> (Trap: ${p.naive_trap_key})
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span class="badge cyan">FB: ${(p.fb && p.fb.status) || p.status}</span>
+              <span class="badge gold">IG: ${(p.ig && p.ig.status) || "PENDING"}</span>
+            </div>
+          </div>
+          <div class="media-row">
+            <div class="media-box">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Question Card (4:5)</div>
+              ${p.question_url ? `<img src="${p.question_url}?t=${Date.now()}" onclick="zoomImg('${p.question_url}')" style="cursor:zoom-in;" />` : "Missing PNG"}
+            </div>
+            <div class="media-box">
+              <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Solution Proof Reel (9:16)</div>
+              ${p.reel_url ? `<video src="${p.reel_url}" controls loop preload="metadata"></video>` : "Missing MP4"}
+            </div>
+          </div>
+          <div class="captions">
+            <div><strong>Question Image Caption</strong><pre>${p.image_caption || ""}</pre></div>
+            <div><strong>Reel Caption</strong><pre>${p.reel_caption || ""}</pre></div>
+          </div>
+          <div class="controls">
+            <select id="eng_${p.pair_id}">${activeEngOpts}</select>
+            <button onclick="remakePair('${p.pair_id}')" ${STATE.job_running ? "disabled" : ""}>🔄 Remake</button>
+            <button onclick="skipPair('${p.pair_id}')" ${STATE.job_running ? "disabled" : ""}>⏭️ Skip</button>
+            ${p.question_url ? `<button onclick="zoomImg('${p.question_url}')">🔍 Big View</button>` : ""}
+          </div>
+        </div>
+      `).join("") : `<div class="card"><p style="margin:0;color:var(--muted);">No pairs built for <b>${STATE.chosen_date}</b>. Click <b>⚡ Build Selected Day</b> to initialize all 33 engine folders and render pairs.</p></div>`;
+
+      // Arsenal Grid
+      const agrid = document.getElementById("arsenalGrid");
+      agrid.innerHTML = STATE.catalog.map(e => `
+        <div class="eng-row ${e.implemented ? "ready" : ""}">
+          <div>
+            <div style="font-size:13px;font-weight:700;">#${String(e.num).padStart(2,"0")} ${e.title}</div>
+            <div style="font-size:11px;color:var(--muted);">${e.phase} • ${e.pillar} • Archetype ${e.archetype} • <code>${e.engine_id}</code></div>
+          </div>
+          ${e.implemented
+            ? `<button class="primary" onclick="genEngine('${e.engine_id}')" ${STATE.job_running ? "disabled" : ""}>⚡ Test</button>`
+            : `<span class="badge muted">Planned</span>`}
+        </div>
+      `).join("");
+    }
+
+    function selectDate(d) {
+      document.getElementById("datePicker").value = d;
+      loadState(d);
+    }
+
+    function zoomImg(url) {
+      document.getElementById("modalImg").src = `${url}?t=${Date.now()}`;
+      document.getElementById("imgModal").classList.add("open");
+    }
+
+    async function buildDay() {
+      const date = document.getElementById("datePicker").value;
+      const days = parseInt(document.getElementById("daysSel").value, 10);
+      await api("/api/build", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ date, days, pair_count: 5 }) });
+      pollJob();
+    }
+
+    async function genEngine(engine_id) {
+      const date = document.getElementById("datePicker").value;
+      await api("/api/generate_engine", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ date, engine_id, slot_num: 1 }) });
+      setTab("daily");
+      pollJob();
+    }
+
+    async function remakePair(pair_id) {
+      const date = document.getElementById("datePicker").value;
+      const sel = document.getElementById(`eng_${pair_id}`);
+      const engine_id = sel ? sel.value : null;
+      await api("/api/remake", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ date, pair_id, engine_id }) });
+      pollJob();
+    }
+
+    async function skipPair(pair_id) {
+      const date = document.getElementById("datePicker").value;
+      await api("/api/skip", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ date, pair_id }) });
+      loadState(date);
+    }
+
+    async function scheduleDay() {
+      const date = document.getElementById("datePicker").value;
+      await api("/api/schedule", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({ date, sync_git: true }) });
+      pollJob();
+    }
+
+    async function stopServer() {
+      await api("/api/shutdown", { method: "POST", headers: {"Content-Type": "application/json"}, body: "{}" });
+      document.getElementById("statusMsg").innerHTML = '<span class="badge muted">Server stopped.</span>';
+    }
+
+    async function pollJob() {
+      await loadState();
+      if (STATE && STATE.job_running) {
+        setTimeout(pollJob, 1500);
+      }
+    }
+
+    document.getElementById("datePicker").addEventListener("change", () => loadState());
+    loadState();
+  </script>
+</body>
+</html>

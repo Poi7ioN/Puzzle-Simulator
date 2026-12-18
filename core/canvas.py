@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from pathlib import Path
 from typing import Callable, Sequence
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from config import BRAND_DIR
 
 # Palette: Deep Engineering Blueprint (high WCAG contrast + vivid glow trails)
 BG_NAVY = (10, 17, 32)
@@ -417,3 +420,37 @@ def add_glow_polyline(
         base_img.paste(composed)
     else:
         base_img.paste(composed.convert(orig_mode))
+
+
+@functools.lru_cache(maxsize=4)
+def _load_brand_logo(size: int) -> Image.Image | None:
+    for name in ("PuzzleSimulatorLogo.png", "PuzzleSimulator_Logo_Transparent.png"):
+        p = BRAND_DIR / name
+        if p.exists():
+            with Image.open(p) as im:
+                return im.convert("RGBA").resize((size, size), Image.Resampling.LANCZOS)
+    return None
+
+
+def draw_brand_watermark(
+    canvas: Image.Image,
+    *,
+    x: int = 38,
+    y: int = 36,
+    logo_size: int = 44,
+    label: str = "PUZZLE SIMULATOR",
+) -> None:
+    """Draw a subtle platform-neutral studio mark + name in a corner."""
+    logo = _load_brand_logo(logo_size)
+    if logo is not None:
+        patch = canvas.crop((x, y, x + logo_size, y + logo_size)).convert("RGBA")
+        comp = Image.alpha_composite(patch, logo)
+        canvas.paste(comp.convert(canvas.mode), (x, y))
+        tx = x + logo_size + 12
+    else:
+        tx = x
+    draw = ImageDraw.Draw(canvas)
+    font = load_font("bahnschrift.ttf", 22)
+    b = draw.textbbox((0, 0), label, font=font)
+    ty = y + (logo_size - (b[3] - b[1])) * 0.5 - b[1]
+    draw.text((tx, ty), label, font=font, fill=(176, 196, 230))
